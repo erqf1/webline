@@ -94,7 +94,7 @@ const CSS = `
   .item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 10px; border: 0; border-radius: 7px;
     background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
   .item.active, .item:hover { background: #f0f1fa; }
-  .key { flex: none; width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center; background: #6366f1; }
+  .key { flex: none; width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center; background: #5468c4; }
   .key svg { width: 15px; height: 15px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .text { min-width: 0; display: flex; flex-direction: column; }
   .text b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

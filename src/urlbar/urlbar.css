@@ -5,8 +5,8 @@
   --field: #0f1117;
   --text: #e8eaf2;
   --muted: #8b91a7;
-  --accent: #7c83ff;
-  --accent-strong: #6366f1;
+  --accent: #8090e0;
+  --accent-strong: #5468c4;
   --scrim: rgb(5 7 12 / 0.38);
   --shadow: 0 18px 50px rgb(0 0 0 / 0.5), 0 0 0 1px rgb(255 255 255 / 0.06);
 }
@@ -17,8 +17,8 @@
   --field: #f4f5f9;
   --text: #1c1f2e;
   --muted: #6b7188;
-  --accent: #5458e6;
-  --accent-strong: #4f46e5;
+  --accent: #4a5cc0;
+  --accent-strong: #3f50b0;
   --scrim: rgb(20 24 40 / 0.22);
   --shadow: 0 18px 50px rgb(30 35 70 / 0.22), 0 0 0 1px rgb(30 35 70 / 0.08);
 }
@@ -44,7 +44,7 @@ body {
 .box {
   width: min(680px, 100%);
   padding: 16px 16px 12px;
-  border-radius: 14px;
+  border-radius: 10px;
   background: var(--panel);
   box-shadow: var(--shadow);
 }
