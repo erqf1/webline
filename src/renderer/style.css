@@ -622,7 +622,8 @@ dialog:not([open]) { display: none !important; }
 :root[data-look="fluent"] .logo { width: 16px; height: 16px; }
 :root[data-look="fluent"] h1 { font: 12px/16px "Segoe UI Variable Small", "Segoe UI", sans-serif; letter-spacing: 0; }
 :root[data-look="fluent"] .brand { gap: 12px; }
-:root[data-look="fluent"] .search { height: 32px; width: min(360px, 34vw); border-radius: 4px; background: var(--panel); border-color: var(--line); border-bottom-color: var(--strong); }
+:root[data-look="fluent"] .btn, :root[data-look="adwaita"] .btn { white-space: nowrap; flex: none; }
+:root[data-look="fluent"] .search { height: 32px; width: auto; flex: 0 1 340px; min-width: 140px; border-radius: 4px; background: var(--panel); border-color: var(--line); border-bottom-color: var(--strong); }
 :root[data-look="fluent"] .search:focus-within { background: var(--popup); border-color: var(--line); border-bottom-color: var(--accent); box-shadow: inset 0 -1px 0 var(--accent); }
 :root[data-look="fluent"] .btn { height: 32px; padding: 0 12px; border-radius: 4px; font-weight: 400; background: var(--panel); border-color: var(--line); }
 :root[data-look="fluent"] .btn:hover { background: var(--panel-hover); border-color: var(--line); }
@@ -668,7 +669,7 @@ dialog:not([open]) { display: none !important; }
 /* Kopfleiste wie bei GNOME-Programmen: Hinzufügen links, Suche in der Mitte, Downloads und Einstellungen rechts */
 :root[data-look="adwaita"] #add { order: -3; }
 :root[data-look="adwaita"] #add-web { order: -2; }
-:root[data-look="adwaita"] .search { order: -1; height: 34px; width: min(340px, 30vw); margin: 0 auto; border: 0; border-radius: 6px; background: var(--btn); }
+:root[data-look="adwaita"] .search { order: -1; height: 34px; width: auto; flex: 0 1 340px; min-width: 140px; margin: 0 auto; border: 0; border-radius: 6px; background: var(--btn); }
 :root[data-look="adwaita"] .search:focus-within { box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-strong) 55%, transparent); }
 :root[data-look="adwaita"] .btn { height: 34px; padding: 0 14px; border: 0; border-radius: 6px; background: var(--btn); font-weight: 700; }
 :root[data-look="adwaita"] .btn:hover { background: var(--btn-hover); }
