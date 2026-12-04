@@ -22,6 +22,7 @@ class Settings {
       if (FILE_ICONS.includes(raw.fileIcons)) this.data.fileIcons = raw.fileIcons;
       if (raw.fileIconsApplied === 'dark') this.data.fileIconsApplied = 'dark';
       if (raw.autofill === false) this.data.autofill = false;
+      if (raw.autostart === true) this.data.autostart = true;
       if (raw.shortcuts && typeof raw.shortcuts === 'object') this.data.shortcuts = raw.shortcuts;
     } catch {
       // keine Datei / kaputt -> Standard
@@ -43,6 +44,11 @@ class Settings {
   /** Speichern von Passwörtern anbieten (Ausfüllen gespeicherter geht immer) */
   get autofill() {
     return this.data.autofill;
+  }
+
+  /** Mit dem System starten (unsichtbar im Hintergrund) */
+  get autostart() {
+    return !!this.data.autostart;
   }
 
   get fileIconsApplied() {
@@ -70,6 +76,7 @@ class Settings {
       }
     }
     if (typeof patch.autofill === 'boolean') this.data.autofill = patch.autofill;
+    if (typeof patch.autostart === 'boolean') this.data.autostart = patch.autostart;
     if (patch.resetShortcuts) this.data.shortcuts = {};
     this._save();
   }

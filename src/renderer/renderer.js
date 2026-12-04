@@ -574,6 +574,7 @@ function renderSettings() {
   });
 
   $('#autofill').checked = settings.autofill !== false;
+  $('#autostart').checked = !!settings.autostart;
   $('#autofill').disabled = !settings.passwordsAvailable;
   renderPasswords();
 
@@ -675,6 +676,7 @@ $('#language').addEventListener('change', (event) => api.setSettings({ language:
 $('#style').addEventListener('change', (event) => api.setSettings({ style: event.target.value }));
 $('#file-icons').addEventListener('change', (event) => api.setSettings({ fileIcons: event.target.value }));
 $('#autofill').addEventListener('change', (event) => api.setSettings({ autofill: event.target.checked }));
+$('#autostart').addEventListener('change', (event) => api.setSettings({ autostart: event.target.checked }));
 api.passwords.onChange(() => settingsModal.open && renderPasswords());
 $('#shortcut-reset').addEventListener('click', () => {
   $('#shortcut-note').hidden = true;

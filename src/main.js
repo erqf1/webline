@@ -1,6 +1,7 @@
 'use strict';
 
-const { app, BrowserWindow, WebContentsView, Menu, dialog, ipcMain, nativeTheme, shell, nativeImage, screen } = require('electron');
+const { app, BrowserWindow, WebContentsView, Menu, Tray, dialog, ipcMain, nativeTheme, shell, nativeImage, screen } = require('electron');
+const createAutostart = require('./autostart');
 const fileIcons = require('./fileicons');
 const appIcons = require('./appicons');
 const fs = require('fs');
@@ -44,6 +45,42 @@ let t = i18n.make('en');  // Übersetzer für die gewählte Sprache
 })();
 const isMac = process.platform === 'darwin';
 let launcherWin = null;
+
+// ---------------------------------------------------------------- Mit dem System starten (1.15)
+// An: Start beim Anmelden unsichtbar (--hidden), Symbol im Infobereich, Schließen des Startfensters versteckt nur.
+// Dann läuft Webline schon und HTML-Dateien gehen per Doppelklick sofort als eigenes Programm auf.
+let auto = null;
+let tray = null;
+let trayTemplate = null;
+let quitting = false;
+let launcherQuiet = false;  // Startfenster bleibt versteckt (unsichtbar gestartet oder in den Infobereich gelegt)
+function updateTray() {
+  if (!settings.autostart && !launcherQuiet) {
+    if (tray && tray.destroy) tray.destroy();
+    tray = null;
+    trayTemplate = null;
+    return;
+  }
+  trayTemplate = [
+    { label: t('trayOpen'), click: () => showLauncher() },
+    { type: 'separator' },
+    { label: t('trayQuit'), click: () => {
+      quitting = true;
+      app.quit();
+    } },
+  ];
+  // im Test kein echtes Symbol in der Taskleiste
+  if (process.env.WEBLINE_TEST) {
+    tray = tray || { test: true };
+    return;
+  }
+  if (!tray) {
+    tray = new Tray(nativeImage.createFromPath(ICON).resize({ width: 16, height: 16 }));
+    tray.setToolTip('Webline');
+    tray.on('click', () => showLauncher());
+  }
+  tray.setContextMenu(Menu.buildFromTemplate(trayTemplate));
+}
 const programWins = new Map(); // id -> BrowserWindow
 const launching = new Set(); // ids, die gerade starten (gegen Doppelklick)
 
@@ -418,7 +455,8 @@ async function launch(id) {
     win.on('closed', () => {
       programWins.delete(id);
       broadcast();
-      if (programWins.size === 0 && launcherWin && !launcherWin.isDestroyed()) {
+      // im Hintergrund (Mit dem System starten) bleibt das Startfenster versteckt
+      if (programWins.size === 0 && launcherWin && !launcherWin.isDestroyed() && !launcherQuiet) {
         launcherWin.show();
         launcherWin.focus();
       }
@@ -725,6 +763,7 @@ function settingsState() {
     chrome: launcherChrome,
     fileIcons: settings.fileIcons, fileIconsAvailable: fileIcons.available(),
     autofill: settings.autofill, passwordsAvailable: passwords ? passwords.available() : false,
+    autostart: !!settings.autostart,
   };
 }
 
@@ -790,7 +829,16 @@ function createLauncher(bounds) {
     },
   });
   launcherWin.removeMenu();
-  launcherWin.once('ready-to-show', () => launcherWin.show());
+  launcherWin.once('ready-to-show', () => {
+    if (!launcherQuiet) launcherWin.show();
+  });
+  // Mit dem System starten: Schließen legt Webline nur in den Infobereich
+  launcherWin.on('close', (event) => {
+    if (quitting || !settings.autostart) return;
+    event.preventDefault();
+    launcherQuiet = true;
+    launcherWin.hide();
+  });
   launcherWin.on('focus', broadcast); // "Datei fehlt" aktuell halten
   launcherWin.on('closed', () => {
     launcherWin = null;
@@ -801,6 +849,7 @@ function createLauncher(bounds) {
 }
 
 function showLauncher() {
+  launcherQuiet = false;
   if (!launcherWin || launcherWin.isDestroyed()) createLauncher();
   if (launcherWin.isMinimized()) launcherWin.restore();
   launcherWin.show();
@@ -939,7 +988,12 @@ function registerIpc() {
   ipcMain.handle('settings:set', (_event, patch) => {
     if (!patch || typeof patch !== 'object') return settingsState();
     const iconsBefore = settings.fileIcons;
+    const wasAuto = !!settings.autostart;
     settings.set(patch);
+    if (!!settings.autostart !== wasAuto) {
+      if (auto) auto.set(!!settings.autostart);
+      updateTray();
+    }
     // Stil mit/ohne eigene Titelleiste: Startfenster gleich neu aufbauen (kein Neustart von Webline nötig)
     if (launcherWin && !launcherWin.isDestroyed() && wantsOverlay() !== launcherChrome.overlay) {
       // erst antworten, dann umbauen (das alte Fenster wartet noch auf diese Antwort)
@@ -1015,6 +1069,7 @@ function setupAutoUpdate() {
     const { response } = parent ? await dialog.showMessageBox(parent, options) : await dialog.showMessageBox(options);
     asking = false;
     if (response === 0) {
+      quitting = true;
       autoUpdater.quitAndInstall();
     } else {
       try {
@@ -1095,7 +1150,12 @@ if (!app.requestSingleInstanceLock()) {
     else showLauncher();
   });
 
-  app.on('window-all-closed', () => app.quit());
+  app.on('window-all-closed', () => {
+    if (!settings || !settings.autostart || quitting) app.quit();
+  });
+  app.on('before-quit', () => {
+    quitting = true;
+  });
   // Versteckte Hilfsfenster (Symbole dekodieren) halten die App nicht am Leben
   app.on('browser-window-created', (_event, created) => {
     created.once('closed', () => {
@@ -1139,9 +1199,16 @@ if (!app.requestSingleInstanceLock()) {
         send('downloads:show');
       },
     });
+    auto = createAutostart(app, { id: 'win.mert.Webline', name: 'Webline', testHome: process.env.WEBLINE_TEST ? path.join(app.getPath('userData'), 'autostart') : null });
+    // Eintrag fehlt (z. B. nach Umzug des Programms): neu setzen
+    if (settings.autostart && !auto.get()) auto.set(true);
     registerIpc();
     setupAutoUpdate();
     const files = htmlArgs(process.argv);
+    // unsichtbar gestartet (beim Anmelden): Startfenster vorbereiten, aber nicht zeigen
+    if (auto.hiddenStart && !files.length) launcherQuiet = true;
+    updateTray();
+    if (process.env.WEBLINE_TEST) global.__weblineBg = { auto: () => auto, tray: () => tray, menu: () => trayTemplate, launcher: () => launcherWin, quiet: () => launcherQuiet, show: () => showLauncher() };
     if (files.length) await launchArgs(files);
     else createLauncher();
   });

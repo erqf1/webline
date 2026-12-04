@@ -67,6 +67,7 @@ Zur eigenen Seite zählen auch die Varianten mit und ohne `www` und Subdomains (
 
 - **Eine HTML-Datei öffnen** (Doppelklick, „Öffnen mit“, oder eine Datei auf die App-Datei ziehen): überspringt das Menü und startet diese eine Datei sofort in ihrem eigenen Fenster. Sie wird dabei automatisch der Liste hinzugefügt, falls noch nicht vorhanden. Schließt du das Programm, beendet sich die App wieder – genau wie bei einem eigenständigen Programm.
 - **Die App selbst öffnen** (Doppelklick auf die `.exe`/`.app`, ohne Datei): zeigt das Menü mit allen gespeicherten Programmen.
+- **Mit dem System starten** (1.15, Einstellungen, standardmäßig aus): Webline startet beim Anmelden unsichtbar (`--hidden`) mit Symbol im Infobereich (Öffnen, Beenden). HTML-Dateien gehen dann per Doppelklick sofort als Programm auf; Schließen des Startfensters versteckt Webline nur, und nach dem letzten Programm bleibt Webline im Hintergrund. Windows/macOS über die Anmeldeelemente, Linux über `~/.config/autostart` (`src/autostart.js`).
 
 ### Sprache und Tastenkürzel
 

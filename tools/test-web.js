@@ -651,6 +651,34 @@ async function run(server, icons) {
     const rest = fs.readdirSync(path.join(tmp, 'icons')).filter((f) => f.startsWith(res.id));
     check('Entfernen löscht das Symbol', rest.length === 0, rest.join(', '));
 
+    // ------------------------------------------------------------ Mit dem System starten (nur im Testordner)
+    const BG = global.__weblineBg;
+    check('Mit dem System starten: standardmäßig aus', BG && !BG.auto().get() && !BG.tray());
+    await run('window.launcher.setSettings({ autostart: true })');
+    const asEntry = BG.auto().entry();
+    check('An: Eintrag beim Anmelden startet unsichtbar (--hidden)', BG.auto().get() && /^Exec=.*--hidden$/m.test(asEntry) && /^Name=Webline$/m.test(asEntry), asEntry.split('\n').find((l) => l.startsWith('Exec=')) || '');
+    check('An: Symbol im Infobereich mit Öffnen und Beenden', !!BG.tray() && BG.menu().filter((m) => m.label).length === 2);
+    launcher.close();
+    await sleep(300);
+    check('An: Schließen des Startfensters versteckt Webline nur', !launcher.isDestroyed() && !launcher.isVisible() && BG.quiet());
+    const asHtml = path.join(tmp, 'sofort-offen.html');
+    fs.writeFileSync(asHtml, '<!doctype html><title>Sofort offen</title><p>da</p>');
+    const asBefore = programWindows(launcher).length;
+    app.emit('second-instance', {}, [process.execPath, 'tools/test-web.js', asHtml]);
+    const asWin = await waitFor(() => programWindows(launcher).find((w) => /sofort-offen\.html$/.test(decodeURIComponent(w.webContents.getURL()))), 8000);
+    check('Doppelklick auf eine HTML-Datei: geht sofort als Programm auf', !!asWin && programWindows(launcher).length > asBefore);
+    if (asWin) {
+      asWin.close();
+      await sleep(400);
+    }
+    check('… und danach bleibt das Startfenster im Hintergrund', !launcher.isDestroyed() && !launcher.isVisible());
+    // aus dem Infobereich wieder öffnen, dann abschalten
+    BG.show();
+    await sleep(200);
+    check('Symbol „Öffnen“ holt das Startfenster zurück', launcher.isVisible() && !BG.quiet());
+    await run('window.launcher.setSettings({ autostart: false })');
+    check('Aus: Eintrag und Symbol wieder weg', !BG.auto().get() && !BG.tray());
+
     if (shotDir) await websiteShots(launcher, run, port, sw);
     await lookTests();
   } catch (e) {
