@@ -27,7 +27,6 @@ jobs:
         with:
           python-version: "3.12"
       - run: npm ci
-      - run: npm run bundle
       - run: pip install pillow
       - name: Bilder aufnehmen (unsichtbar)
         shell: bash
