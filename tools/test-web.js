@@ -11,6 +11,8 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 
+// Kein Mica im unsichtbaren Fenster (sieht den Desktop nicht, Bilder wären durchsichtig)
+process.env.WEBLINE_TEST = '1';
 const shotDir = process.argv.find((a, i) => i > 1 && !a.startsWith('-') && !a.endsWith('.js')) || null;
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'webline-test-'));
 app.setPath('userData', tmp);
@@ -179,7 +181,24 @@ app.whenReady().then(() => {
 });
 
 /** Bilder für die Website (nur mit Screenshot-Ordner): deutsche Oberfläche, mehrere Programme mit Symbolen */
+// Fensterknöpfe einzeichnen (die echten zeichnet das System, ein Bildschirmfoto der Seite enthält sie nicht)
+function captionCss() {
+  const gnomeBtns = (fg, bg) => {
+    const c = (x, d) => `<circle cx="${x}" cy="12" r="12" fill="${bg}"/><path d="${d}" stroke="${fg}" stroke-width="1.6" fill="none" stroke-linecap="round"/>`;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="24">${c(12, 'M8 15.5h8')}${c(48, 'M44 8.5h8v7h-8z')}${c(84, 'M80.5 8.5l7 7M87.5 8.5l-7 7')}</svg>`;
+    return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+  };
+  return `
+    :root[data-chrome="overlay"] .tb-caption { display: flex !important; align-items: center; justify-content: flex-end; overflow: hidden; }
+    :root[data-look="fluent"] .tb-caption { min-width: 138px; }
+    :root[data-look="fluent"] .tb-caption::before { content: "\\E921\\E922\\E8BB"; width: 138px; flex: none; text-indent: 18px; letter-spacing: 36px; white-space: nowrap; overflow: hidden; font: 10px/1 "Segoe Fluent Icons"; color: var(--text); }
+    :root[data-look="adwaita"] .tb-caption { min-width: 108px; }
+    :root[data-look="adwaita"] .tb-caption::before { content: ""; width: 96px; height: 24px; margin-right: 12px; flex: none; background: ${gnomeBtns('#2e3436', 'rgba(0,0,6,0.08)')}; }
+    @media (prefers-color-scheme: dark) { :root[data-look="adwaita"] .tb-caption::before { background: ${gnomeBtns('#ffffff', 'rgba(255,255,255,0.1)')}; } }`;
+}
+
 async function websiteShots(launcher, run, port, sw) {
+  await launcher.webContents.insertCSS(captionCss());
   await run(`window.launcher.setSettings({ language: 'de' })`);
   const glyph = (bg, inner) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="${bg}"/>${inner}</svg>`;
   const programs = [
@@ -204,6 +223,11 @@ async function websiteShots(launcher, run, port, sw) {
   dialog.showOpenDialog = realDialog;
   await sleep(5200); // Meldungen ausblenden lassen
   await shot(launcher, 'website-launcher.png');
+  await run(`window.launcher.setSettings({ language: 'en' })`);
+  await sleep(600);
+  await shot(launcher, 'website-launcher-en.png');
+  await run(`window.launcher.setSettings({ language: 'de' })`);
+  await sleep(400);
   // Auswahl "Symbol ändern" auf der ersten Karte
   await run(`(() => { const b = document.querySelector('.card .icon-btn[aria-label="Symbol ändern"]'); b && b.click(); })()`);
   await sleep(500);
@@ -217,6 +241,54 @@ async function websiteShots(launcher, run, port, sw) {
   await shot(sw, 'website-f6.png', bar);
   key(bar, 'Escape');
   await waitFor(() => !urlbarContents(), 4000);
+}
+
+// ---------------------------------------------------------------- Aussehen wie das System (1.14)
+async function lookTests() {
+  const findLauncher = () => BrowserWindow.getAllWindows().find((w) => !w.isDestroyed() && /renderer[\\/]index\.html/.test(w.webContents.getURL()));
+  let l = findLauncher();
+  const ready = async (before) => {
+    l = await waitFor(() => { const w = findLauncher(); return w && w !== before ? w : null; }, 8000) || findLauncher();
+    await waitFor(async () => !l.webContents.isLoading(), 8000);
+    await sleep(400);
+  };
+  const run = (js) => l.webContents.executeJavaScript(js);
+  const set = async (style) => {
+    const before = l;
+    const st = await run(`window.launcher.setSettings({ style: '${style}' })`);
+    await sleep(500);
+    if (!before.isDestroyed() && findLauncher() === before) {
+      await waitFor(async () => (await run('document.documentElement.dataset.style')) === style, 4000);
+    } else await ready(before);
+    return st;
+  };
+  const plat = process.platform;
+  const want = { win32: 'fluent', linux: 'adwaita' }[plat] || 'standard';
+  await set('auto');
+  check('Aussehen Automatisch: Windows 11 unter Windows, GNOME unter Linux', (await run('document.documentElement.dataset.look')) === want);
+  check('Eigene Titelleiste mit Platz für die Fensterknöpfe', plat === 'darwin' || await run(`document.documentElement.dataset.chrome === 'overlay' && getComputedStyle(document.querySelector('.top')).webkitAppRegion === 'drag' && getComputedStyle(document.querySelector('#add')).webkitAppRegion === 'no-drag' && getComputedStyle(document.querySelector('.tb-caption')).display !== 'none'`));
+  await set('fluent');
+  check('Windows 11: Segoe UI Variable, Knöpfe Radius 4, Inhalt als Ebene mit Radius 8', await run(`/Segoe UI Variable/.test(getComputedStyle(document.body).fontFamily) && getComputedStyle(document.querySelector('#add')).borderTopLeftRadius === '4px' && getComputedStyle(document.querySelector('main')).borderTopLeftRadius === '8px'`));
+  await shot(l, 'look-windows11.png');
+  await set('adwaita');
+  check('GNOME: flache Knöpfe Radius 6, Suche in der Kopfleiste, Karten Radius 12', await run(`getComputedStyle(document.querySelector('#add')).borderTopLeftRadius === '6px' && getComputedStyle(document.querySelector('.search')).borderTopWidth === '0px' && (!document.querySelector('.card') || getComputedStyle(document.querySelector('.card')).borderTopLeftRadius === '12px')`));
+  await shot(l, 'look-gnome.png');
+  // jederzeit zurück zum alten Design: der Fensterrahmen wechselt sofort (Startfenster wird neu aufgebaut)
+  await set('standard');
+  const back = await run('window.launcher.getSettings()');
+  check('Zurück zum alten Design: Stil Klassisch sofort, auch der Fensterrahmen', (await run('document.documentElement.dataset.look')) === 'standard' && back.chrome.overlay === false
+    && await run(`document.documentElement.dataset.chrome === 'native' && getComputedStyle(document.querySelector('#add')).borderTopLeftRadius === '10px' && getComputedStyle(document.querySelector('.tb-caption')).display === 'none'`));
+  await shot(l, 'look-klassisch.png');
+  // Umstellung: altes Standard-Aussehen wird einmalig Automatisch, Minimal/Acryl bleiben
+  const { Settings } = require('../src/settings');
+  const f = path.join(tmp, 'look-settings.json');
+  const load = (data) => {
+    fs.writeFileSync(f, JSON.stringify(data));
+    return new Settings(f).style;
+  };
+  check('Umstellung: Standard wird Automatisch, Minimal bleibt, gewählter Klassisch-Stil bleibt',
+    load({ style: 'standard' }) === 'auto' && load({ style: 'minimal' }) === 'minimal' && load({ style: 'standard', lookSystem: true }) === 'standard' && load({}) === 'auto');
+  await set('auto');
 }
 
 let loginWin = null;
@@ -580,6 +652,7 @@ async function run(server, icons) {
     check('Entfernen löscht das Symbol', rest.length === 0, rest.join(', '));
 
     if (shotDir) await websiteShots(launcher, run, port, sw);
+    await lookTests();
   } catch (e) {
     check('Ablauf', false, String((e && e.stack) || e));
   }

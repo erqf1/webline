@@ -100,6 +100,7 @@ Nur echte Web-Links (normale Seiten, keine Downloads) öffnen weiterhin im Stand
 
 ## Gut zu wissen
 
+- **Stil wie das System:** Das Startfenster sieht unter Windows aus wie ein Programm von Windows 11 (Titelleiste mit den Fensterknöpfen von Windows, Segoe UI Variable, Mica unter Windows 11), unter Linux wie ein GNOME-Programm (Kopfleiste mit Suche in der Mitte, flache Knöpfe, Karten). Einstellungen → Stil: Automatisch, Windows 11, GNOME, **Klassisch (altes Design)**, Minimal oder Acryl – der Wechsel wirkt sofort, auch der Fensterrahmen. Die Programmfenster selbst bleiben wie gehabt.
 - **Eigener Speicher pro Programm:** `localStorage`, IndexedDB, Cookies usw. sind pro Programm getrennt und bleiben erhalten – auch wenn du ein Programm entfernst und später wieder hinzufügst (solange der Dateipfad derselbe ist).
 - **Relative Dateien** (CSS, Skripte, Bilder neben der HTML-Datei) werden normal geladen. WebGL und WebGPU laufen mit Hardwarebeschleunigung.
 - **Links ins Web** (`http`/`https`) öffnen im Standardbrowser statt das Programm zu ersetzen.

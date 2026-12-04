@@ -4,6 +4,7 @@ const { app, BrowserWindow, WebContentsView, Menu, dialog, ipcMain, nativeTheme,
 const fileIcons = require('./fileicons');
 const appIcons = require('./appicons');
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 const { pathToFileURL } = require('url');
 const { Library, isSupportedFile, fileKind, idFor, EXTENSIONS, normalizeUrl, nameForUrl, titleFromHtml, isWebItem, webId } = require('./store');
@@ -721,6 +722,7 @@ function programShortcut(input) {
 function settingsState() {
   return {
     language: settings.language, style: settings.style, shortcuts: settings.shortcuts(), platform: process.platform,
+    chrome: launcherChrome,
     fileIcons: settings.fileIcons, fileIconsAvailable: fileIcons.available(),
     autofill: settings.autofill, passwordsAvailable: passwords ? passwords.available() : false,
   };
@@ -732,10 +734,45 @@ async function syncFileIcons(force) {
   if (applied) settings.set({ fileIconsApplied: applied });
 }
 
+// ---------------------------------------------------------------- Aussehen wie das System (Startfenster)
+// Automatisch: Windows 11 (Fluent) unter Windows, GNOME (libadwaita) unter Linux, sonst das alte Aussehen
+function skinOf(style) {
+  if (style === 'fluent' || style === 'adwaita') return style;
+  if (style && style !== 'auto') return 'standard';  // Klassisch, Minimal, Acryl
+  return process.platform === 'win32' ? 'fluent' : process.platform === 'linux' ? 'adwaita' : 'standard';
+}
+// Mica (Hintergrund aus dem Desktop) gibt es ab Windows 11 22H2; nie im unsichtbaren Test
+const isWin11 = process.platform === 'win32' && Number((os.release().split('.')[2]) || 0) >= 22621;
+let launcherChrome = { overlay: false, mica: false };
+const wantsOverlay = () => ['fluent', 'adwaita'].includes(skinOf(settings.style)) && process.platform !== 'darwin';
+function overlayColors() {
+  const dark = nativeTheme.shouldUseDarkColors;
+  if (skinOf(settings.style) === 'adwaita') return { color: dark ? '#2e2e32' : '#ffffff', symbolColor: dark ? '#ffffff' : '#2e3436', height: 47 };
+  const color = process.platform === 'win32' ? '#00000000' : dark ? '#202020' : '#f3f3f3';
+  return { color, symbolColor: dark ? '#ffffff' : '#1b1b1b', height: 48 };
+}
+function refreshOverlay() {
+  if (!launcherWin || launcherWin.isDestroyed() || !launcherChrome.overlay) return;
+  try {
+    launcherWin.setTitleBarOverlay(overlayColors());
+  } catch {
+    // ältere Systeme
+  }
+}
+nativeTheme.on('updated', refreshOverlay);
+
 // ---------------------------------------------------------------- Launcher-Fenster
 
-function createLauncher() {
+function createLauncher(bounds) {
+  const skin = skinOf(settings.style);
+  // Eigene Titelleiste mit den Fensterknöpfen des Systems für Windows 11 und GNOME (nicht unter macOS)
+  const overlay = wantsOverlay();
+  const mica = overlay && skin === 'fluent' && isWin11 && !process.env.WEBLINE_TEST;
+  launcherChrome = { overlay, mica };
   launcherWin = new BrowserWindow({
+    ...(overlay ? { titleBarStyle: 'hidden', titleBarOverlay: overlayColors() } : {}),
+    ...(mica ? { backgroundMaterial: 'mica' } : {}),
+    ...(bounds || {}),
     title: 'Webline',
     width: 1040,
     height: 700,
@@ -744,7 +781,7 @@ function createLauncher() {
     show: false,
     autoHideMenuBar: true,
     icon: ICON,
-    backgroundColor: nativeTheme.shouldUseDarkColors ? '#0f1117' : '#f4f5f9',
+    backgroundColor: mica ? '#00000000' : nativeTheme.shouldUseDarkColors ? '#0f1117' : '#f4f5f9',
     webPreferences: {
       preload: PRELOAD,
       contextIsolation: true,
@@ -903,6 +940,18 @@ function registerIpc() {
     if (!patch || typeof patch !== 'object') return settingsState();
     const iconsBefore = settings.fileIcons;
     settings.set(patch);
+    // Stil mit/ohne eigene Titelleiste: Startfenster gleich neu aufbauen (kein Neustart von Webline nötig)
+    if (launcherWin && !launcherWin.isDestroyed() && wantsOverlay() !== launcherChrome.overlay) {
+      // erst antworten, dann umbauen (das alte Fenster wartet noch auf diese Antwort)
+      const old = launcherWin;
+      setTimeout(() => {
+        if (old.isDestroyed() || launcherWin !== old) return;
+        const b = old.isMaximized() ? undefined : old.getBounds();
+        createLauncher(b && { x: b.x, y: b.y, width: b.width, height: b.height });
+        old.removeAllListeners('closed');
+        old.destroy();
+      }, 30);
+    } else refreshOverlay();
     if (settings.fileIcons !== iconsBefore) syncFileIcons(true);
     t = i18n.make(settings.language);
     const state = settingsState();

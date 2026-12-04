@@ -542,6 +542,12 @@ function smokeUrl(hue, dark) {
 
 // Stil Acryl: Farbton der Webline-Akzentfarbe, hell oder dunkel wie das System
 const prefersDark = matchMedia('(prefers-color-scheme: dark)');
+/** Stil auflösen: Automatisch = Windows 11 unter Windows, GNOME unter Linux, sonst Klassisch */
+function skinOf(style, platform) {
+  if (style === 'fluent' || style === 'adwaita') return style;
+  if (style && style !== 'auto') return 'standard';
+  return platform === 'win32' ? 'fluent' : platform === 'linux' ? 'adwaita' : 'standard';
+}
 function applySmoke() {
   const on = (settings.style || 'standard') === 'acryl';
   document.documentElement.style.setProperty('--smoke', on ? `url("${smokeUrl(237, prefersDark.matches)}")` : 'none');
@@ -553,9 +559,9 @@ function renderSettings() {
   lang.replaceChildren(...Object.entries(I18N.LANGUAGES).map(([code, name]) => el('option', { text: name, attrs: { value: code } })));
   lang.value = settings.language;
   const style = $('#style');
-  const styleNames = { standard: 'styleStandard', minimal: 'styleMinimal', acryl: 'styleAcryl' };
+  const styleNames = { auto: 'styleAuto', fluent: 'styleFluent', adwaita: 'styleAdwaita', standard: 'styleStandard', minimal: 'styleMinimal', acryl: 'styleAcryl' };
   style.replaceChildren(...Object.keys(styleNames).map((s) => el('option', { text: t(styleNames[s]), attrs: { value: s } })));
-  style.value = settings.style || 'standard';
+  style.value = settings.style || 'auto';
   // Dateisymbole im Explorer: nur in der installierten Windows-Version
   $('#file-icons-row').hidden = !settings.fileIconsAvailable;
   const icons = $('#file-icons');
@@ -644,7 +650,13 @@ function applySettings(next) {
   settings = next;
   t = I18N.make(settings.language);
   // Stil "Minimal": ruhigere Optik (style.css, Regeln unter :root[data-style="minimal"])
-  document.documentElement.dataset.style = settings.style || 'standard';
+  const root = document.documentElement;
+  root.dataset.style = settings.style || 'auto';
+  // Stil wie das System: data-look (fluent/adwaita/standard); eigene Titelleiste, wenn das Fenster eine hat
+  root.dataset.look = skinOf(settings.style, settings.platform);
+  root.dataset.platform = settings.platform || '';
+  root.dataset.chrome = settings.chrome && settings.chrome.overlay ? 'overlay' : 'native';
+  root.dataset.mica = settings.chrome && settings.chrome.mica && root.dataset.look === 'fluent' ? 'on' : 'off';
   applySmoke();
   applyTexts();
   render();
