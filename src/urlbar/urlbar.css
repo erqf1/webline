@@ -96,3 +96,44 @@ input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in sr
 .go:hover { background: var(--accent); }
 
 .esc { margin: 8px 0 0; font-size: 11.5px; text-align: right; }
+
+/* ---------------------------------------------------------------- Windows 11 (wie ein Dialog aus den Windows-Apps) */
+:root[data-look="fluent"] {
+  --panel: #2c2c2c; --line: rgb(255 255 255 / 0.0837); --field: rgb(255 255 255 / 0.0605); --strong: rgb(255 255 255 / 0.5442);
+  --text: #ffffff; --muted: rgb(255 255 255 / 0.7); --accent: #a7b1f4; --accent-text: #000000;
+  --scrim: rgb(0 0 0 / 0.3); --shadow: 0 32px 64px rgb(0 0 0 / 0.37), 0 2px 21px rgb(0 0 0 / 0.37);
+}
+:root[data-look="fluent"][data-theme="light"] {
+  --panel: #f9f9f9; --line: rgb(0 0 0 / 0.0803); --field: rgb(255 255 255 / 0.7); --strong: rgb(0 0 0 / 0.4458);
+  --text: rgb(0 0 0 / 0.8956); --muted: rgb(0 0 0 / 0.6063); --accent: #3f50b0; --accent-text: #ffffff;
+  --scrim: rgb(0 0 0 / 0.3); --shadow: 0 32px 64px rgb(0 0 0 / 0.19), 0 2px 21px rgb(0 0 0 / 0.15);
+}
+:root[data-look="fluent"] body { font: 14px/20px "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
+:root[data-look="fluent"] .box { padding: 24px 24px 16px; border: 1px solid var(--line); border-radius: 8px; }
+:root[data-look="fluent"] h2 { margin-bottom: 4px; font: 600 20px/28px "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; }
+:root[data-look="fluent"] p { margin-bottom: 16px; font-size: 14px; line-height: 20px; }
+:root[data-look="fluent"] input { height: 32px; padding: 5px 11px 6px 36px; border: 1px solid var(--line); border-bottom-color: var(--strong); border-radius: 4px; background: var(--field); font-size: 14px; }
+:root[data-look="fluent"] input:focus { background: var(--panel); border-color: var(--line); border-bottom: 2px solid var(--accent); padding-bottom: 5px; box-shadow: none; }
+:root[data-look="fluent"] .globe { left: 12px; stroke-width: 1.5; }
+:root[data-look="fluent"] .go { min-width: 120px; height: 32px; padding: 0 12px; border: 1px solid transparent; border-radius: 4px; background: var(--accent); color: var(--accent-text); font-weight: 400; }
+:root[data-look="fluent"] .go:hover { background: var(--accent); opacity: 0.9; }
+:root[data-look="fluent"] .esc { margin: 12px 0 0; font-size: 12px; }
+
+/* ---------------------------------------------------------------- GNOME (libadwaita) */
+:root[data-look="adwaita"] {
+  --panel: #36363a; --line: rgb(255 255 255 / 0.09); --field: rgb(255 255 255 / 0.1); --text: #ffffff; --muted: rgb(255 255 255 / 0.68);
+  --accent: #a7b1f4; --accent-strong: #5468c4; --scrim: rgb(0 0 0 / 0.35); --shadow: 0 2px 8px rgb(0 0 0 / 0.36), 0 0 0 1px rgb(0 0 0 / 0.5);
+}
+:root[data-look="adwaita"][data-theme="light"] {
+  --panel: #ffffff; --line: rgb(0 0 6 / 0.1); --field: rgb(0 0 6 / 0.07); --text: rgb(0 0 6 / 0.8); --muted: rgb(0 0 6 / 0.55);
+  --accent: #3f50b0; --accent-strong: #4a5cc0; --scrim: rgb(0 0 0 / 0.2); --shadow: 0 2px 8px rgb(0 0 0 / 0.12), 0 0 0 1px rgb(0 0 6 / 0.1);
+}
+:root[data-look="adwaita"] body { font: 14.5px/1.4 "Adwaita Sans", "Cantarell", "Inter", "Noto Sans", "Ubuntu", system-ui, sans-serif; }
+:root[data-look="adwaita"] .box { padding: 22px 24px 18px; border-radius: 14px; }
+:root[data-look="adwaita"] h2 { margin-bottom: 4px; font-size: 18px; font-weight: 800; }
+:root[data-look="adwaita"] p { margin-bottom: 14px; font-size: 14px; }
+:root[data-look="adwaita"] input { height: 34px; border: 0; border-radius: 6px; background: var(--field); }
+:root[data-look="adwaita"] input:focus { box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-strong) 55%, transparent); }
+:root[data-look="adwaita"] .go { height: 34px; padding: 0 18px; border-radius: 6px; background: var(--accent-strong); font-weight: 700; }
+:root[data-look="adwaita"] .go:hover { background: var(--accent-strong); filter: brightness(1.08); }
+:root[data-look="adwaita"] .esc { margin: 8px 0 0; font-size: 12px; }

@@ -10,8 +10,10 @@ function done(value) {
   window.urlbar.submit(value);
 }
 
-window.urlbar.onShow(({ url, texts, dark }) => {
+window.urlbar.onShow(({ url, texts, dark, look }) => {
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  // Stil wie das Startfenster: Windows 11 (fluent), GNOME (adwaita) oder das alte Aussehen
+  document.documentElement.dataset.look = look || 'standard';
   $('#title').textContent = texts.title;
   $('#hint').textContent = texts.hint;
   $('#go').textContent = texts.go;

@@ -664,6 +664,7 @@ function editUrlTemporarily(win, originalUrl, onUrl) {
     wc.send('urlbar:show', {
       url: /^https?:/i.test(current) ? current : originalUrl,
       dark: nativeTheme.shouldUseDarkColors,
+      look: skinOf(settings.style),
       texts: {
         title: t('editUrlTitle'),
         hint: t('editUrlHint', { key: i18n.label(settings.shortcuts().back, settings.language, isMac) || t('none') }),
@@ -759,7 +760,7 @@ function programShortcut(input) {
 
 function settingsState() {
   return {
-    language: settings.language, style: settings.style, shortcuts: settings.shortcuts(), platform: process.platform,
+    language: settings.language, style: settings.style, look: skinOf(settings.style), shortcuts: settings.shortcuts(), platform: process.platform,
     chrome: launcherChrome,
     fileIcons: settings.fileIcons, fileIconsAvailable: fileIcons.available(),
     autofill: settings.autofill, passwordsAvailable: passwords ? passwords.available() : false,

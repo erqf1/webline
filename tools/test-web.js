@@ -603,6 +603,10 @@ async function run(server, icons) {
     await waitFor(async () => bar && !bar.isLoading() && (await bar.executeJavaScript("document.getElementById('url').value")) !== '', 5000);
     const shown = bar && (await bar.executeJavaScript("({ v: document.getElementById('url').value, t: document.getElementById('title').textContent, h: document.getElementById('hint').textContent })"));
     check('Eingabefeld zeigt die aktuelle Adresse', shown && /www\.webline\.test:\d+\/snap$/.test(shown.v) && shown.t && /Alt\+←|⌘\+\[/.test(shown.h), JSON.stringify(shown));
+    // Stil wie das Startfenster (1.15.1): Windows 11 unter Windows, GNOME unter Linux
+    const wantLook = { win32: 'fluent', linux: 'adwaita' }[process.platform] || 'standard';
+    const barLook = bar && (await bar.executeJavaScript("({ look: document.documentElement.dataset.look, r: getComputedStyle(document.getElementById('box')).borderTopLeftRadius, bg: getComputedStyle(document.getElementById('box')).backgroundColor })"));
+    check('F6-Eingabefeld im Stil des Systems', barLook && barLook.look === wantLook && barLook.r === ({ fluent: '8px', adwaita: '14px' }[wantLook] || '10px') && !/rgba\(.*, 0\)/.test(barLook.bg), JSON.stringify(barLook));
     if (bar) await shot(sw, 'f6.png', bar);
     // Esc schließt ohne etwas zu tun
     if (bar) key(bar, 'Escape');

@@ -284,6 +284,7 @@ window.addEventListener('keydown', (event) => {
 
 function applySettings(next) {
   settings = next;
+  document.documentElement.dataset.look = settings.look || 'standard';
   t = I18N.make(settings.language);
   document.querySelectorAll('[data-t]').forEach((n) => (n.textContent = t(n.dataset.t)));
   $('#close').title = t('closeEsc');

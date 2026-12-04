@@ -212,3 +212,55 @@ kbd { font: inherit; padding: 1px 5px; border: 1px solid var(--line); border-rad
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }
+
+/* ---------------------------------------------------------------- Windows 11 (Flyout wie die Downloads in Edge) */
+:root[data-look="fluent"] {
+  --panel: #2c2c2c; --row-hover: rgb(255 255 255 / 0.0605); --line: rgb(255 255 255 / 0.0837); --text: #ffffff; --muted: rgb(255 255 255 / 0.7);
+  --accent: #a7b1f4; --accent-strong: #a7b1f4; --track: rgb(255 255 255 / 0.0837);
+  --shadow: 0 8px 16px rgb(0 0 0 / 0.26), 0 0 0 1px rgb(0 0 0 / 0.2);
+}
+@media (prefers-color-scheme: light) {
+  :root[data-look="fluent"] {
+    --panel: #f9f9f9; --row-hover: rgb(0 0 0 / 0.0373); --line: rgb(0 0 0 / 0.0803); --text: rgb(0 0 0 / 0.8956); --muted: rgb(0 0 0 / 0.6063);
+    --accent: #3f50b0; --accent-strong: #3f50b0; --track: rgb(0 0 0 / 0.0803);
+    --shadow: 0 8px 16px rgb(0 0 0 / 0.14), 0 0 0 1px rgb(0 0 0 / 0.06);
+  }
+}
+:root[data-look="fluent"] body { font: 12px/16px "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
+:root[data-look="fluent"] .fab { width: 40px; height: 40px; border-radius: 4px; border: 1px solid var(--line); }
+:root[data-look="fluent"] .fab:hover { background: var(--row-hover); color: var(--text); }
+:root[data-look="fluent"] .panel { border: 1px solid var(--line); border-radius: 8px; }
+:root[data-look="fluent"] .panel-head { padding: 12px 8px 8px 16px; }
+:root[data-look="fluent"] .panel-head h1 { font: 600 14px/20px "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
+:root[data-look="fluent"] .row { border-radius: 4px; }
+:root[data-look="fluent"] .name { font-weight: 400; font-size: 14px; line-height: 20px; }
+:root[data-look="fluent"] .meta { font-size: 12px; }
+:root[data-look="fluent"] .bar { height: 3px; border-radius: 2px; }
+:root[data-look="fluent"] .icon-btn { width: 32px; height: 32px; border-radius: 4px; }
+:root[data-look="fluent"] .icon-btn:hover { background: var(--row-hover); }
+:root[data-look="fluent"] .icon-btn svg { stroke-width: 1.5; }
+:root[data-look="fluent"] .link { font-weight: 400; }
+:root[data-look="fluent"] .link:hover { text-decoration: none; opacity: 0.85; }
+
+/* ---------------------------------------------------------------- GNOME (libadwaita) */
+:root[data-look="adwaita"] {
+  --panel: #36363a; --row-hover: rgb(255 255 255 / 0.07); --line: rgb(255 255 255 / 0.09); --text: #ffffff; --muted: rgb(255 255 255 / 0.68);
+  --accent: #a7b1f4; --accent-strong: #5468c4; --track: rgb(255 255 255 / 0.1);
+  --shadow: 0 2px 8px rgb(0 0 0 / 0.36), 0 0 0 1px rgb(0 0 0 / 0.5);
+}
+@media (prefers-color-scheme: light) {
+  :root[data-look="adwaita"] {
+    --panel: #ffffff; --row-hover: rgb(0 0 6 / 0.05); --line: rgb(0 0 6 / 0.1); --text: rgb(0 0 6 / 0.8); --muted: rgb(0 0 6 / 0.55);
+    --accent: #3f50b0; --accent-strong: #4a5cc0; --track: rgb(0 0 6 / 0.08);
+    --shadow: 0 2px 8px rgb(0 0 0 / 0.12), 0 0 0 1px rgb(0 0 6 / 0.1);
+  }
+}
+:root[data-look="adwaita"] body { font: 13.5px/1.4 "Adwaita Sans", "Cantarell", "Inter", "Noto Sans", "Ubuntu", system-ui, sans-serif; }
+:root[data-look="adwaita"] .fab { border-radius: 999px; }
+:root[data-look="adwaita"] .panel { border-radius: 12px; }
+:root[data-look="adwaita"] .panel-head h1 { font-weight: 800; }
+:root[data-look="adwaita"] .row { border-radius: 6px; }
+:root[data-look="adwaita"] .name { font-weight: 700; }
+:root[data-look="adwaita"] .icon-btn { width: 32px; height: 32px; border-radius: 999px; }
+:root[data-look="adwaita"] .icon-btn:hover { background: var(--row-hover); }
+:root[data-look="adwaita"] .link { font-weight: 700; }
