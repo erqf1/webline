@@ -629,7 +629,8 @@ dialog:not([open]) { display: none !important; }
 :root[data-look="fluent"] .btn.primary { background: var(--accent); color: var(--accent-text); border-color: transparent; }
 :root[data-look="fluent"] .btn.primary:hover { filter: none; opacity: .9; }
 :root[data-look="fluent"] .btn.large { height: 36px; }
-:root[data-look="fluent"] .top-icon-btn, :root[data-look="fluent"] .icon-btn { width: 36px; height: 32px; border-radius: 4px; color: var(--text); }
+:root[data-look="fluent"] .top-icon-btn, :root[data-look="fluent"] .icon-btn { width: 36px; height: 32px; border: 0; border-radius: 4px; background: transparent; color: var(--text); }
+:root[data-look="fluent"] .top-icon-btn:hover, :root[data-look="fluent"] .icon-btn:hover { background: var(--panel-hover); }
 /* Inhalt als eigene Ebene mit runder Ecke oben links (wie in den Windows-Apps) */
 :root[data-look="fluent"] main { background: var(--layer); border-top: 1px solid var(--line); border-left: 1px solid var(--line); border-top-left-radius: 8px; margin-left: 4px; padding: 24px 32px 8px; }
 :root[data-look="fluent"] .grid { gap: 4px 8px; }
@@ -663,18 +664,18 @@ dialog:not([open]) { display: none !important; }
 }
 :root[data-look="adwaita"] body { font: 14.5px/1.4 var(--ui-font); }
 :root[data-look="adwaita"] .top { position: relative; height: 47px; padding: 0 6px; gap: 6px; background: var(--head); border-bottom: 1px solid var(--line); }
-:root[data-look="adwaita"] .brand { position: absolute; left: 50%; transform: translateX(-50%); pointer-events: none; }
-:root[data-look="adwaita"] .logo { display: none; }
-:root[data-look="adwaita"] h1 { font-size: 15px; font-weight: 700; letter-spacing: 0; }
-:root[data-look="adwaita"] .search { order: -1; height: 34px; width: min(260px, 26vw); border: 0; border-radius: 6px; background: var(--btn); }
+:root[data-look="adwaita"] .brand { display: none; }
+/* Kopfleiste wie bei GNOME-Programmen: Hinzufügen links, Suche in der Mitte, Downloads und Einstellungen rechts */
+:root[data-look="adwaita"] #add { order: -3; }
+:root[data-look="adwaita"] #add-web { order: -2; }
+:root[data-look="adwaita"] .search { order: -1; height: 34px; width: min(340px, 30vw); margin: 0 auto; border: 0; border-radius: 6px; background: var(--btn); }
 :root[data-look="adwaita"] .search:focus-within { box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-strong) 55%, transparent); }
-:root[data-look="adwaita"] #downloads-btn { margin-left: auto; }
 :root[data-look="adwaita"] .btn { height: 34px; padding: 0 14px; border: 0; border-radius: 6px; background: var(--btn); font-weight: 700; }
 :root[data-look="adwaita"] .btn:hover { background: var(--btn-hover); }
 :root[data-look="adwaita"] .btn.primary { background: var(--accent-strong); color: #fff; }
 :root[data-look="adwaita"] .btn.primary:hover { filter: brightness(1.08); }
 :root[data-look="adwaita"] .btn.large { height: 38px; padding: 0 22px; border-radius: 999px; }
-:root[data-look="adwaita"] .top-icon-btn, :root[data-look="adwaita"] .icon-btn { width: 34px; height: 34px; border-radius: 6px; color: var(--text); }
+:root[data-look="adwaita"] .top-icon-btn, :root[data-look="adwaita"] .icon-btn { width: 34px; height: 34px; border: 0; border-radius: 6px; background: transparent; color: var(--text); }
 :root[data-look="adwaita"] .top-icon-btn:hover, :root[data-look="adwaita"] .icon-btn:hover { background: var(--btn); }
 :root[data-look="adwaita"] main { padding: 24px 32px 8px; }
 :root[data-look="adwaita"] .grid { gap: 12px; }

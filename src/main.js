@@ -942,11 +942,15 @@ function registerIpc() {
     settings.set(patch);
     // Stil mit/ohne eigene Titelleiste: Startfenster gleich neu aufbauen (kein Neustart von Webline nötig)
     if (launcherWin && !launcherWin.isDestroyed() && wantsOverlay() !== launcherChrome.overlay) {
+      // erst antworten, dann umbauen (das alte Fenster wartet noch auf diese Antwort)
       const old = launcherWin;
-      const b = old.isMaximized() ? undefined : old.getBounds();
-      createLauncher(b && { x: b.x, y: b.y, width: b.width, height: b.height });
-      old.removeAllListeners('closed');
-      old.destroy();
+      setTimeout(() => {
+        if (old.isDestroyed() || launcherWin !== old) return;
+        const b = old.isMaximized() ? undefined : old.getBounds();
+        createLauncher(b && { x: b.x, y: b.y, width: b.width, height: b.height });
+        old.removeAllListeners('closed');
+        old.destroy();
+      }, 30);
     } else refreshOverlay();
     if (settings.fileIcons !== iconsBefore) syncFileIcons(true);
     t = i18n.make(settings.language);
