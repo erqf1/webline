@@ -591,3 +591,101 @@ dialog:not([open]) { display: none !important; }
 .pw-row .icon-btn { opacity: 1; }
 .pw-head { padding: 8px 12px 2px; color: var(--muted); font-size: 12px; }
 .pw-empty { margin: 10px 0 0 !important; }
+
+/* ================================================================ Aussehen wie das System (1.14, wie Tuneline 1.6)
+   data-chrome="overlay": die Kopfzeile ist die Titelleiste, die Fensterknöpfe zeichnet das System darüber.
+   data-look="fluent": Windows 11 (Mica, Segoe UI Variable). data-look="adwaita": GNOME (libadwaita). */
+.tb-caption { display: none; }
+:root[data-chrome="overlay"] { --wco-r: max(0px, calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw))); }
+:root[data-chrome="overlay"] .top { -webkit-app-region: drag; padding-right: 0; }
+.top button, .top input, .top label, .top select { -webkit-app-region: no-drag; }
+.modal, .toasts, .drop { -webkit-app-region: no-drag; }
+:root[data-chrome="overlay"] .tb-caption { display: block; align-self: stretch; width: var(--wco-r); flex: none; margin-left: -8px; }
+
+/* ---------------------------------------------------------------- Windows 11 */
+:root[data-look="fluent"] {
+  --bg: #202020; --panel: rgb(255 255 255 / 0.0512); --panel-hover: rgb(255 255 255 / 0.0837); --line: rgb(255 255 255 / 0.0837);
+  --text: #ffffff; --muted: rgb(255 255 255 / 0.7); --accent: #a7b1f4; --accent-strong: #a7b1f4; --accent-text: #000000;
+  --strong: rgb(255 255 255 / 0.5442); --popup: #2c2c2c; --layer: rgb(255 255 255 / 0.035); --shadow: 0 8px 16px rgb(0 0 0 / 0.26);
+  --ui-font: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; --disp-font: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: light) {
+  :root[data-look="fluent"] {
+    --bg: #f3f3f3; --panel: rgb(255 255 255 / 0.7); --panel-hover: rgb(249 249 249 / 0.5); --line: rgb(0 0 0 / 0.0803);
+    --text: rgb(0 0 0 / 0.8956); --muted: rgb(0 0 0 / 0.6063); --accent: #3f50b0; --accent-strong: #3f50b0; --accent-text: #ffffff;
+    --strong: rgb(0 0 0 / 0.4458); --popup: #f9f9f9; --layer: rgb(255 255 255 / 0.5); --shadow: 0 8px 16px rgb(0 0 0 / 0.14);
+  }
+}
+:root[data-look="fluent"] body { font: 14px/20px var(--ui-font); }
+:root[data-look="fluent"][data-mica="on"] body { background: transparent; }
+:root[data-look="fluent"] .top { height: 48px; padding: 0 8px 0 16px; gap: 8px; border-bottom: 0; }
+:root[data-look="fluent"] .logo { width: 16px; height: 16px; }
+:root[data-look="fluent"] h1 { font: 12px/16px "Segoe UI Variable Small", "Segoe UI", sans-serif; letter-spacing: 0; }
+:root[data-look="fluent"] .brand { gap: 12px; }
+:root[data-look="fluent"] .search { height: 32px; width: min(360px, 34vw); border-radius: 4px; background: var(--panel); border-color: var(--line); border-bottom-color: var(--strong); }
+:root[data-look="fluent"] .search:focus-within { background: var(--popup); border-color: var(--line); border-bottom-color: var(--accent); box-shadow: inset 0 -1px 0 var(--accent); }
+:root[data-look="fluent"] .btn { height: 32px; padding: 0 12px; border-radius: 4px; font-weight: 400; background: var(--panel); border-color: var(--line); }
+:root[data-look="fluent"] .btn:hover { background: var(--panel-hover); border-color: var(--line); }
+:root[data-look="fluent"] .btn.primary { background: var(--accent); color: var(--accent-text); border-color: transparent; }
+:root[data-look="fluent"] .btn.primary:hover { filter: none; opacity: .9; }
+:root[data-look="fluent"] .btn.large { height: 36px; }
+:root[data-look="fluent"] .top-icon-btn, :root[data-look="fluent"] .icon-btn { width: 36px; height: 32px; border-radius: 4px; color: var(--text); }
+/* Inhalt als eigene Ebene mit runder Ecke oben links (wie in den Windows-Apps) */
+:root[data-look="fluent"] main { background: var(--layer); border-top: 1px solid var(--line); border-left: 1px solid var(--line); border-top-left-radius: 8px; margin-left: 4px; padding: 24px 32px 8px; }
+:root[data-look="fluent"] .grid { gap: 4px 8px; }
+:root[data-look="fluent"] .card { border-radius: 4px; min-height: 80px; padding: 12px 16px; background: var(--panel); border-color: var(--line); }
+:root[data-look="fluent"] .card:hover { background: var(--panel-hover); border-color: var(--line); }
+:root[data-look="fluent"] .tile { width: 48px; height: 48px; border-radius: 4px; }
+:root[data-look="fluent"] .name { font-size: 14px; font-weight: 400; }
+:root[data-look="fluent"] .path { font-size: 12px; }
+:root[data-look="fluent"] .actions { border-radius: 4px; background: var(--popup); }
+:root[data-look="fluent"] .empty h2 { font: 600 20px/28px var(--disp-font); }
+:root[data-look="fluent"] .hint { border-top: 0; font-size: 12px; }
+:root[data-look="fluent"] .modal { border-radius: 8px; background: var(--popup); border: 1px solid var(--line); }
+:root[data-look="fluent"] .modal h2 { font: 600 20px/28px var(--disp-font); }
+:root[data-look="fluent"] .modal input, :root[data-look="fluent"] .set-row select { border-radius: 4px; border-bottom-color: var(--strong); }
+:root[data-look="fluent"] .toast { border-radius: 8px; background: var(--popup); }
+:root[data-look="fluent"] .dl-row { border-radius: 4px; }
+
+/* ---------------------------------------------------------------- GNOME (libadwaita) */
+:root[data-look="adwaita"] {
+  --bg: #222226; --panel: #2e2e32; --panel-hover: #36363a; --line: rgb(255 255 255 / 0.09); --text: #ffffff; --muted: rgb(255 255 255 / 0.68);
+  --accent: #a7b1f4; --accent-strong: #5468c4; --accent-text: #ffffff; --head: #2e2e32; --btn: rgb(255 255 255 / 0.1); --btn-hover: rgb(255 255 255 / 0.15);
+  --popup: #36363a; --shadow: 0 2px 8px rgb(0 0 0 / 0.36), 0 0 0 1px rgb(0 0 0 / 0.5);
+  --ui-font: "Adwaita Sans", "Cantarell", "Inter", "Noto Sans", "Ubuntu", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: light) {
+  :root[data-look="adwaita"] {
+    --bg: #fafafb; --panel: #ffffff; --panel-hover: #f4f4f5; --line: rgb(0 0 6 / 0.1); --text: rgb(0 0 6 / 0.8); --muted: rgb(0 0 6 / 0.55);
+    --accent: #3f50b0; --accent-strong: #4a5cc0; --head: #ffffff; --btn: rgb(0 0 6 / 0.07); --btn-hover: rgb(0 0 6 / 0.11);
+    --popup: #ffffff; --shadow: 0 2px 8px rgb(0 0 0 / 0.12), 0 0 0 1px rgb(0 0 6 / 0.1);
+  }
+}
+:root[data-look="adwaita"] body { font: 14.5px/1.4 var(--ui-font); }
+:root[data-look="adwaita"] .top { position: relative; height: 47px; padding: 0 6px; gap: 6px; background: var(--head); border-bottom: 1px solid var(--line); }
+:root[data-look="adwaita"] .brand { position: absolute; left: 50%; transform: translateX(-50%); pointer-events: none; }
+:root[data-look="adwaita"] .logo { display: none; }
+:root[data-look="adwaita"] h1 { font-size: 15px; font-weight: 700; letter-spacing: 0; }
+:root[data-look="adwaita"] .search { order: -1; height: 34px; width: min(260px, 26vw); border: 0; border-radius: 6px; background: var(--btn); }
+:root[data-look="adwaita"] .search:focus-within { box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-strong) 55%, transparent); }
+:root[data-look="adwaita"] #downloads-btn { margin-left: auto; }
+:root[data-look="adwaita"] .btn { height: 34px; padding: 0 14px; border: 0; border-radius: 6px; background: var(--btn); font-weight: 700; }
+:root[data-look="adwaita"] .btn:hover { background: var(--btn-hover); }
+:root[data-look="adwaita"] .btn.primary { background: var(--accent-strong); color: #fff; }
+:root[data-look="adwaita"] .btn.primary:hover { filter: brightness(1.08); }
+:root[data-look="adwaita"] .btn.large { height: 38px; padding: 0 22px; border-radius: 999px; }
+:root[data-look="adwaita"] .top-icon-btn, :root[data-look="adwaita"] .icon-btn { width: 34px; height: 34px; border-radius: 6px; color: var(--text); }
+:root[data-look="adwaita"] .top-icon-btn:hover, :root[data-look="adwaita"] .icon-btn:hover { background: var(--btn); }
+:root[data-look="adwaita"] main { padding: 24px 32px 8px; }
+:root[data-look="adwaita"] .grid { gap: 12px; }
+:root[data-look="adwaita"] .card { border: 0; border-radius: 12px; background: var(--panel); box-shadow: 0 0 0 1px var(--line), 0 1px 3px rgb(0 0 0 / 0.1); }
+:root[data-look="adwaita"] .card:hover { background: var(--panel-hover); }
+:root[data-look="adwaita"] .tile { border-radius: 12px; }
+:root[data-look="adwaita"] .name { font-weight: 700; }
+:root[data-look="adwaita"] .actions { border: 0; border-radius: 6px; background: var(--popup); box-shadow: var(--shadow); }
+:root[data-look="adwaita"] .empty h2 { font-size: 20px; font-weight: 800; }
+:root[data-look="adwaita"] .modal { border: 0; border-radius: 14px; background: var(--popup); }
+:root[data-look="adwaita"] .modal h2 { font-weight: 800; }
+:root[data-look="adwaita"] .modal input, :root[data-look="adwaita"] .set-row select { border: 0; border-radius: 6px; background: var(--btn); }
+:root[data-look="adwaita"] .toast { border: 0; border-radius: 999px; background: var(--popup); }
+:root[data-look="adwaita"] .dl-row { border-radius: 6px; }

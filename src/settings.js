@@ -6,16 +6,19 @@ const { SHORTCUTS, LANGUAGES, defaultKey } = require('./i18n');
 const isMac = process.platform === 'darwin';
 
 // Sprache, Stil und eigene Tastenkürzel (userData/settings.json). Englisch und Standard-Stil sind die Vorgabe.
-const STYLES = ['standard', 'minimal', 'acryl'];
+// auto = passend zum System (Windows 11 / GNOME), fluent = Windows 11, adwaita = GNOME; standard = Klassisch (altes Design)
+const STYLES = ['auto', 'fluent', 'adwaita', 'standard', 'minimal', 'acryl'];
 const FILE_ICONS = ['auto', 'light', 'dark'];  // Dateisymbole im Explorer (Windows): wie Windows, hell, dunkel
 class Settings {
   constructor(file) {
     this.file = file;
-    this.data = { language: 'en', style: 'standard', fileIcons: 'auto', fileIconsApplied: 'light', autofill: true, shortcuts: {} };
+    this.data = { language: 'en', style: 'auto', lookSystem: true, fileIcons: 'auto', fileIconsApplied: 'light', autofill: true, shortcuts: {} };
     try {
       const raw = JSON.parse(fs.readFileSync(file, 'utf8'));
       if (LANGUAGES[raw.language]) this.data.language = raw.language;
       if (STYLES.includes(raw.style)) this.data.style = raw.style;
+      // 1.14: wer das alte Standard-Aussehen hatte, bekommt einmalig "Automatisch"; Minimal und Acryl bleiben
+      if (!raw.lookSystem && (!raw.style || raw.style === 'standard')) this.data.style = 'auto';
       if (FILE_ICONS.includes(raw.fileIcons)) this.data.fileIcons = raw.fileIcons;
       if (raw.fileIconsApplied === 'dark') this.data.fileIconsApplied = 'dark';
       if (raw.autofill === false) this.data.autofill = false;
