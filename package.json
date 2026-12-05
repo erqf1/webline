@@ -1,7 +1,7 @@
 {
   "name": "webcase",
   "productName": "Webline",
-  "version": "1.15.1",
+  "version": "1.15.2",
   "description": "Startet HTML-Dateien, PDFs und mehr wie eigenständige Programme.",
   "main": "src/main.js",
   "private": true,

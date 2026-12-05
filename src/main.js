@@ -1,6 +1,6 @@
 'use strict';
 
-const { app, BrowserWindow, WebContentsView, Menu, Tray, dialog, ipcMain, nativeTheme, shell, nativeImage, screen } = require('electron');
+const { app, BrowserWindow, WebContentsView, Menu, Tray, dialog, ipcMain, nativeTheme, shell, nativeImage, screen, session } = require('electron');
 const createAutostart = require('./autostart');
 const fileIcons = require('./fileicons');
 const appIcons = require('./appicons');
@@ -251,7 +251,8 @@ async function changeIcon(id, mode) {
   let img = null;
   if (mode === 'site') {
     if (!isWebItem(item)) return { ok: false };
-    img = await appIcons.fetchSiteIcon(item.url).catch(() => null);
+    // mit der Anmeldung des Programms (eigener Speicher) - sonst sieht Webline bei Seiten mit Login nur die Login-Seite
+    img = await appIcons.fetchSiteIcon(item.url, session.fromPartition(`persist:app-${item.id}`)).catch(() => null);
     if (!img) {
       toast(t('iconSiteMissing'), 'warn');
       return { ok: false, error: 'missing' };

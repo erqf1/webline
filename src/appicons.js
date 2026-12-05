@@ -167,11 +167,12 @@ const icoOf = (png) => png.replace(/\.png$/i, '.ico');
 
 // ---------------------------------------------------------------- Symbol der Webseite
 
-async function get(url, ms = 7000) {
+// ses: Speicher des Web-Programms (Anmeldung, Cookies) - Seiten hinter einem Login liefern sonst nur die Login-Seite
+async function get(url, ms = 7000, ses = null) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), ms);
   try {
-    const res = await net.fetch(url, { signal: ctrl.signal, redirect: 'follow' });
+    const res = await (ses ? ses.fetch(url, { signal: ctrl.signal, redirect: 'follow' }) : net.fetch(url, { signal: ctrl.signal, redirect: 'follow' }));
     return res.ok ? res : null;
   } catch {
     return null;
@@ -201,9 +202,9 @@ function sizeOf(sizes) {
 }
 
 /** Kandidaten aus der Seite: <link rel="icon|apple-touch-icon">, Web-App-Manifest, /favicon.ico */
-async function candidates(url) {
+async function candidates(url, ses = null) {
   const list = [];
-  const page = await get(url);
+  const page = await get(url, 7000, ses);
   let base = url;
   if (page && /html|xml/i.test(page.headers.get('content-type') ?? 'text/html')) {
     base = page.url || url;
@@ -232,7 +233,7 @@ async function candidates(url) {
     if (manifest) {
       try {
         const mu = new URL(manifest, base).href;
-        const res = await get(mu, 5000);
+        const res = await get(mu, 5000, ses);
         const data = res && JSON.parse((await res.text()).slice(0, 200000));
         for (const icon of Array.isArray(data?.icons) ? data.icons : []) {
           if (!icon?.src || /monochrome/i.test(icon.purpose ?? '')) continue;
@@ -255,9 +256,9 @@ async function candidates(url) {
 }
 
 /** Symbol der Webseite als 256er-nativeImage (oder null) */
-async function fetchSiteIcon(url) {
-  for (const c of await candidates(url)) {
-    const res = await get(c.u, 6000);
+async function fetchSiteIcon(url, ses = null) {
+  for (const c of await candidates(url, ses)) {
+    const res = await get(c.u, 6000, ses);
     if (!res) continue;
     const buf = await bytes(res).catch(() => null);
     if (!buf) continue;

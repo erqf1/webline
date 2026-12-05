@@ -119,6 +119,16 @@ function startServer(icons) {
     const url = req.url;
     if (url === '/favicon.ico') return icons.favicon ? send('image/x-icon', icons.favicon) : send('text/plain', 'nein', 404);
     if (url === '/icon-192.png') return send('image/png', icons.red);
+    // Seite hinter einem Login (wie mert.win): ohne Cookie nur die Login-Seite ohne Symbol
+    if (url === '/privat' || url === '/privat-icon.png') {
+      if (!/(^|;\s*)drin=1/.test(String(req.headers.cookie || ''))) {
+        res.writeHead(302, { location: '/privat-login' });
+        return res.end();
+      }
+      if (url === '/privat-icon.png') return send('image/png', icons.red);
+      return send('text/html', '<!doctype html><title>Privat</title><link rel="icon" href="/privat-icon.png" sizes="192x192"><h1>drin</h1>');
+    }
+    if (url === '/privat-login') return send('text/html', '<!doctype html><title>Protected area</title><form>Passwort</form>');
     if (url === '/apple-touch-icon.png') return send('text/plain', 'nein', 404);
     if (url === '/fremd-link') {
       // derselbe Pfad auf fremd.test ist eine fremde Seite
@@ -506,6 +516,14 @@ async function run(server, icons) {
       const link = shell.readShortcutLink(shortcutFile);
       check('Vorhandene Verknüpfung zeigt das ICO', path.resolve(link.icon || '') === path.resolve(icoFile), link.icon);
     }
+
+    // Seite hinter einem Login: Symbol mit der Anmeldung des Programms holen (1.15.2)
+    const priv = await run(`window.launcher.addUrl('http://privat.test:${port}/privat')`);
+    const privSes = require('electron').session.fromPartition(`persist:app-${priv.id}`);
+    await privSes.cookies.set({ url: `http://privat.test:${port}/`, name: 'drin', value: '1' });
+    const privIcon = await run(`window.launcher.icon('${priv.id}', 'site')`);
+    const privImg = privIcon?.icon && nativeImage.createFromPath(privIcon.icon);
+    check('Seite mit Login: Symbol kommt mit der Anmeldung des Programms', privImg && !privImg.isEmpty() && near(center(privImg), RED), JSON.stringify(privIcon));
 
     // Seite ohne <link rel=icon>: /favicon.ico (ICO mit PNG darin)
     const plain = await run(`window.launcher.addUrl('http://127.0.0.1:${port}/plain')`);
