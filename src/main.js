@@ -1072,7 +1072,7 @@ function setupAutoUpdate() {
     asking = false;
     if (response === 0) {
       quitting = true;
-      autoUpdater.quitAndInstall();
+      autoUpdater.quitAndInstall(true, true);  // still installieren (kein Installationsfenster), danach wieder starten
     } else {
       try {
         fs.writeFileSync(laterFile, JSON.stringify({ version: info.version, until: Date.now() + 14 * 24 * 3600 * 1000 }));
