@@ -691,3 +691,7 @@ dialog:not([open]) { display: none !important; }
 :root[data-look="adwaita"] .modal input, :root[data-look="adwaita"] .set-row select { border: 0; border-radius: 6px; background: var(--btn); }
 :root[data-look="adwaita"] .toast { border: 0; border-radius: 999px; background: var(--popup); }
 :root[data-look="adwaita"] .dl-row { border-radius: 6px; }
+
+/* Einstellungen: Updates */
+.updates { display: flex; flex-direction: column; gap: 8px; }
+.updates > * { margin: 0; }

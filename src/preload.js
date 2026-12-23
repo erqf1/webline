@@ -34,6 +34,18 @@ contextBridge.exposeInMainWorld('launcher', {
     onChange: (callback) => ipcRenderer.on('passwords:changed', () => callback()),
   },
 
+  updates: {
+    get: () => ipcRenderer.invoke('updates:get'),
+    check: () => ipcRenderer.invoke('updates:check'),
+    install: () => ipcRenderer.invoke('updates:install'),
+    setAuto: (on) => ipcRenderer.invoke('updates:auto', on),
+    onState: (callback) => {
+      const f = (_event, state) => callback(state);
+      ipcRenderer.on('updates:state', f);
+      return () => ipcRenderer.removeListener('updates:state', f);
+    },
+  },
+
   defaults: {
     info: (lang) => ipcRenderer.invoke('defaults:info', lang),
     state: () => ipcRenderer.invoke('defaults:state'),

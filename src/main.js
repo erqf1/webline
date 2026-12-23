@@ -1,6 +1,7 @@
 'use strict';
 
 const { app, BrowserWindow, WebContentsView, Menu, Tray, dialog, ipcMain, nativeTheme, shell, nativeImage, screen, session } = require('electron');
+const { setupUpdates } = require('./updates');
 const createAutostart = require('./autostart');
 const fileIcons = require('./fileicons');
 const appIcons = require('./appicons');
@@ -1019,126 +1020,38 @@ function registerIpc() {
 
 // ---------------------------------------------------------------- Updates
 
-/** Sucht kurz nach dem Start und dann stündlich nach einer neuen Version (GitHub-Releases),
- *  lädt sie im Hintergrund und fragt, ob jetzt neu gestartet werden soll. */
+
+
+
+// Suchen, laden, installieren: src/updates.js (in allen Line-Programmen gleich), Bedienung in den Einstellungen
 function setupAutoUpdate() {
-  if (!app.isPackaged) return;
-  // Die portable .exe, tar.gz und die unsignierte Mac-App können sich nicht selbst ersetzen:
-  // dort nur nachsehen und bei einer neuen Version zur Download-Seite schicken
-  if (process.env.PORTABLE_EXECUTABLE_DIR || process.platform === 'darwin' || isTarGz()) {
-    setupUpdateNotice();
-    return;
-  }
-  let autoUpdater;
-  try {
-    ({ autoUpdater } = require('electron-updater'));
-  } catch {
-    return;
-  }
-  autoUpdater.autoDownload = true;
-  autoUpdater.autoInstallOnAppQuit = true; // "Später": wird beim nächsten Beenden installiert
-  const check = () => autoUpdater.checkForUpdates().catch(() => {});
-  let retry = null;
-  autoUpdater.on('error', () => {
-    // offline oder GitHub-Limit: in 10 Minuten nochmal
-    clearTimeout(retry);
-    retry = setTimeout(check, 10 * 60 * 1000);
-  });
-  // "Später": erst wieder fragen, wenn eine noch neuere Version erscheint oder zwei Wochen um sind
-  const laterFile = path.join(app.getPath('userData'), 'update.json');
-  const readLater = () => {
-    try {
-      return JSON.parse(fs.readFileSync(laterFile, 'utf8'));
-    } catch {
-      return {};
-    }
-  };
-  let asking = false;
-  autoUpdater.on('update-downloaded', async (info) => {
-    const later = readLater();
-    if (asking || (later.version === info.version && Date.now() < later.until)) return;
-    asking = true;
-    const parent = launcherWin && !launcherWin.isDestroyed() ? launcherWin : BrowserWindow.getFocusedWindow();
-    const options = {
-      type: 'info',
-      buttons: [t('restartNow'), t('later')],
-      defaultId: 0,
-      cancelId: 1,
-      title: t('updateTitle'),
-      message: t('updateReady', { version: info.version }),
-      detail: t('updateDetail'),
-    };
-    const { response } = parent ? await dialog.showMessageBox(parent, options) : await dialog.showMessageBox(options);
-    asking = false;
-    if (response === 0) {
-      quitting = true;
-      autoUpdater.quitAndInstall(true, true);  // still installieren (kein Installationsfenster), danach wieder starten
-    } else {
+  setupUpdates({
+    electron: require('electron'),
+    repo: 'erqf1/webline',
+    name: 'Webline',
+    t,
+    win: () => (launcherWin && !launcherWin.isDestroyed() ? launcherWin : BrowserWindow.getFocusedWindow()),
+    load: () => {
       try {
-        fs.writeFileSync(laterFile, JSON.stringify({ version: info.version, until: Date.now() + 14 * 24 * 3600 * 1000 }));
+        return JSON.parse(fs.readFileSync(path.join(app.getPath('userData'), 'update.json'), 'utf8')) || {};
+      } catch {
+        return {};
+      }
+    },
+    save: (o) => {
+      try {
+        fs.writeFileSync(path.join(app.getPath('userData'), 'update.json'), JSON.stringify(o));
       } catch {
         // egal - dann wird eben beim nächsten Mal wieder gefragt
       }
-    }
+    },
+    install: (run) => {
+      quitting = true;
+      run();
+    },
+    send: (state) => launcherWin && !launcherWin.isDestroyed() && launcherWin.webContents.send('updates:state', state),
+    selfTest: !!process.env.WEBLINE_TEST,
   });
-  setTimeout(check, 5000);
-  setInterval(check, 60 * 60 * 1000);
-}
-
-/** Linux ohne Paketverwaltung (entpacktes tar.gz): electron-updater kann dort nichts ersetzen */
-function isTarGz() {
-  if (process.platform !== 'linux') return false;
-  const exe = app.getPath('exe');
-  return !exe.startsWith('/usr/') && !exe.startsWith('/opt/');
-}
-
-/** Neue Version auf GitHub? Dann fragen, ob die Download-Seite aufgehen soll ("Später" = zwei Wochen Ruhe pro Version) */
-function setupUpdateNotice() {
-  const { net } = require('electron');
-  const laterFile = path.join(app.getPath('userData'), 'update.json');
-  const newer = (a, b) => {
-    const pa = a.split('.').map(Number), pb = b.split('.').map(Number);
-    for (let i = 0; i < 3; i++) if ((pa[i] || 0) !== (pb[i] || 0)) return (pa[i] || 0) > (pb[i] || 0);
-    return false;
-  };
-  let asked = false;
-  const check = async () => {
-    if (asked) return;
-    try {
-      const res = await net.fetch('https://api.github.com/repos/erqf1/webline/releases/latest', {
-        headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'Webline' },
-      });
-      if (!res.ok) return;
-      const rel = await res.json();
-      const version = String(rel.tag_name || '').replace(/^v/, '');
-      if (!version || !newer(version, app.getVersion())) return;
-      let later = {};
-      try {
-        later = JSON.parse(fs.readFileSync(laterFile, 'utf8'));
-      } catch {
-        // keine Datei -> fragen
-      }
-      if (later.version === version && Date.now() < later.until) return;
-      asked = true;
-      const parent = launcherWin && !launcherWin.isDestroyed() ? launcherWin : BrowserWindow.getFocusedWindow();
-      const options = {
-        type: 'info',
-        buttons: [t('openDownloadPage'), t('later')],
-        defaultId: 0,
-        cancelId: 1,
-        title: t('updateTitle'),
-        message: t('updateAvailable', { version }),
-        detail: t('updateManualDetail'),
-      };
-      const { response } = parent ? await dialog.showMessageBox(parent, options) : await dialog.showMessageBox(options);
-      if (response === 0) shell.openExternal(rel.html_url || 'https://github.com/erqf1/webline/releases/latest');
-      else fs.writeFileSync(laterFile, JSON.stringify({ version, until: Date.now() + 14 * 24 * 3600 * 1000 }));
-    } catch {
-      // offline - später nochmal
-    }
-  };
-  setTimeout(check, 5000);
-  setInterval(check, 6 * 60 * 60 * 1000);
 }
 
 // ---------------------------------------------------------------- Start
