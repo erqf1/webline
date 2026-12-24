@@ -573,6 +573,9 @@ function renderSettings() {
     $('#defaults-open').textContent = info.texts.menu;
   });
 
+  $('#updates-title').textContent = LineUpdates.updatesTitle(settings.language);
+  $('#updates-box').replaceChildren(LineUpdates.updatesBox(api.updates, settings.language, { check: 'set-row set-check', hint: 'set-hint', checkLast: true }));
+
   $('#autofill').checked = settings.autofill !== false;
   $('#autostart').checked = !!settings.autostart;
   $('#autofill').disabled = !settings.passwordsAvailable;
